@@ -92,7 +92,7 @@ resource "aws_launch_template" "main" {
 resource "aws_lb_target_group" "main" {
   name        = "${local.common_name}-${var.component}" 
   target_type = "instance"
-  port        = 8080
+  port        = var.component == "frontend" ? 80 : 8080
   protocol    = "HTTP"
   vpc_id      = local.vpc_id
   deregistration_delay = 10
@@ -101,8 +101,8 @@ resource "aws_lb_target_group" "main" {
     healthy_threshold = 2
     interval = 10
     matcher = "200-299"
-    path = "/health"
-    port = 8080
+    path = var.component == "frontend" ? "/" : "/health"
+    port = var.component == "frontend" ? 80 : 8080
     protocol = "HTTP"
     timeout = 5
     unhealthy_threshold = 2
@@ -168,8 +168,9 @@ resource "aws_autoscaling_policy" "main" {
 }
 
 resource "aws_lb_listener_rule" "main" {
-  listener_arn = local.backend_alb_listener_arn
-  priority     = 10
+  listener_arn = local.alb_listener_arn
+
+  priority     = var.rule_priority
 
   action {
     type             = "forward"
@@ -178,7 +179,7 @@ resource "aws_lb_listener_rule" "main" {
 
   condition {
     host_header {
-      values = ["${var.component}.backend-alb-${var.environment}.${local.domain_name}"]
+      values = ["${local.host_header_prefix}-${var.environment}.${local.domain_name}"]
     }
   }
 }

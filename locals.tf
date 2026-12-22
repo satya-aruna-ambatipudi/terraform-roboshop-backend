@@ -6,6 +6,9 @@ locals {
 
   account_id = data.aws_caller_identity.current.account_id
   backend_alb_listener_arn = data.aws_ssm_parameter.backend_alb_listener_arn.value
+  frontend_alb_listener_arn = data.aws_ssm_parameter.frontend_alb_listener_arn.value
+  alb_listener_arn = var.component == "frontend" ? local.frontend_alb_listener_arn : local.backend_alb_listener_arn
+  host_header_prefix = var.component == "frontend" ? "${var.project}" : "${var.component}.backend-alb"
   zone_id = data.aws_route53_zone.hosted_zone.id
   vpc_id = data.aws_ssm_parameter.vpc_id.value
   domain_name = data.aws_route53_zone.hosted_zone.name
