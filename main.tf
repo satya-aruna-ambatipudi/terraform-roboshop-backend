@@ -27,7 +27,7 @@ resource "terraform_data" "main" {
   }
 
   provisioner "file" {
-    source      = "${path.module}/bootstrap.sh"
+    source      = "bootstrap.sh"
     destination = "/tmp/bootstrap.sh"
 
   }
